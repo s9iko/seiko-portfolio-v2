@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { navigation, site } from "@/content/site";
 import { GateMark } from "./GateMark";
 import { Highlight } from "./Highlight";
@@ -31,7 +31,8 @@ function useActiveSection(onHome: boolean) {
     }
     return () => {
       observer.disconnect();
-      setActive(null);
+      // Other pages highlight Projects, so coming back starts from there.
+      setActive("projects");
     };
   }, [onHome]);
 
@@ -46,7 +47,7 @@ export function Navigation() {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const section = useActiveSection(onHome);
-  const active = pathname === "/projects" ? "projects" : section;
+  const active = onHome ? section : pathname === "/projects" ? "projects" : null;
   // Before the first section, the page is at the hero.
   const home = onHome && active === null;
   // Sections live on the home page, so other pages have to travel there first.
@@ -61,20 +62,18 @@ export function Navigation() {
       >
         Skip to projects
       </a>
-      <motion.header
-        layoutRoot
-        className="arrive pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex justify-center px-3 md:top-6"
-      >
-        <nav aria-label="Main" className="nav-bar pointer-events-auto rounded-full p-1">
+      <header className="arrive pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex justify-center px-3 md:top-6">
+        <nav aria-label="Main" className="nav-bar pointer-events-auto relative rounded-full p-1">
+          <Highlight item={home ? "home" : active} />
           <ul className="flex items-center sm:gap-0.5">
             <li>
               <Anchor
                 href={onHome ? "#top" : "/"}
+                data-item="home"
                 aria-label={`${site.name}, back to top`}
                 aria-current={home ? "location" : undefined}
                 className={`${item} w-11 ${tone(home)}`}
               >
-                {home && <Highlight layoutId="nav-highlight" />}
                 <GateMark className="relative size-6" />
               </Anchor>
             </li>
@@ -82,17 +81,17 @@ export function Navigation() {
               <li key={id}>
                 <Anchor
                   href={`${base}#${id}`}
+                  data-item={id}
                   aria-current={active === id ? "location" : undefined}
                   className={`${item} px-2 text-[0.9rem] leading-5 font-medium whitespace-nowrap min-[360px]:px-3 sm:px-5 sm:text-base ${tone(active === id)}`}
                 >
-                  {active === id && <Highlight layoutId="nav-highlight" />}
                   <span className="relative">{label}</span>
                 </Anchor>
               </li>
             ))}
           </ul>
         </nav>
-      </motion.header>
+      </header>
     </MotionConfig>
   );
 }

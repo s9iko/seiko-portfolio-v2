@@ -21,13 +21,13 @@ Everything you need to change is in `src/content/site.ts`.
 
 ## Adding a project
 
-Add an entry to the top of `projects`, with its images in `public/projects`. The card image is greyscale until hovered; the carousel is always in colour.
+Add an entry to the top of `projects`, with its images in `public/projects`. They are shown in full colour.
 
 - `slug` must be unique. It gives the case study a link you can share: `/projects?project=slug`.
 - `featured: true` also shows it on the home page. Four featured projects fill the layout.
 - `imagePosition`, such as `"28% 50%"`, picks which part of the card image stays in view when it is cropped.
 - `category` groups it in the catalog. The filters build themselves from the categories in use.
-- `gallery` holds the carousel images, each with an optional `caption`. Use `fit: "contain"` for app screenshots: the original file is shown whole, never cropped or compressed.
+- `gallery` holds the carousel images, each with an optional `caption`. Use `fit: "contain"` for app screenshots: the original file is shown whole, never cropped or compressed. Use `fit: "page"` for tall full-page designs: they fill the width and scroll.
 - `caseStudy` is a list of sections, in any number. Each has a heading, then a `body`, a list of `points`, or both.
 - `href` and `repository` add "Visit Project" and "View Code" buttons.
 

@@ -75,18 +75,30 @@ export function Carousel({ images, label, className = "", expanded, onExpand, si
         {images.map(({ src, alt, fit = "cover" }, slide) => (
           <li key={slide} aria-hidden={slide !== index} className="relative h-full w-full shrink-0 snap-center snap-always">
             {/* Whole images stop above the caption bar, so nothing is hidden behind it. */}
-            <div className={`absolute inset-x-0 top-0 ${fit === "contain" ? "bottom-14" : "bottom-0"}`}>
-              <Image
-                src={src}
-                alt={alt}
-                fill
-                sizes={sizes}
-                quality={90}
-                // Whole images are served as the original file, so small interface text stays sharp.
-                unoptimized={fit === "contain"}
-                className={fit === "contain" ? "object-contain" : "object-cover"}
-              />
-            </div>
+            {fit === "page" ? (
+              <div
+                role="group"
+                aria-label="Full page, scroll to see it all"
+                tabIndex={slide === index ? 0 : -1}
+                className="absolute inset-x-0 top-0 bottom-14 [scrollbar-color:var(--color-ash)_transparent] [scrollbar-width:thin] overflow-y-auto focus-visible:-outline-offset-4"
+              >
+                {/* The height follows the file, so any page length works. */}
+                <Image src={src} alt={alt} width={0} height={0} sizes={sizes} quality={90} className="h-auto w-full" />
+              </div>
+            ) : (
+              <div className={`absolute inset-x-0 top-0 ${fit === "contain" ? "bottom-14" : "bottom-0"}`}>
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  sizes={sizes}
+                  quality={90}
+                  // Whole images are served as the original file, so small interface text stays sharp.
+                  unoptimized={fit === "contain"}
+                  className={fit === "contain" ? "object-contain" : "object-cover"}
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>

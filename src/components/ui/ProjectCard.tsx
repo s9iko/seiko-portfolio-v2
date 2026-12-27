@@ -27,7 +27,7 @@ export function ProjectCard({ project, className, sizes }: ProjectCardProps) {
             fill
             sizes={sizes}
             style={{ objectPosition: imagePosition }}
-            className="object-cover grayscale transition-[filter] duration-700 ease-gate group-hover:grayscale-0 group-has-focus-visible:grayscale-0"
+            className="object-cover"
           />
         </div>
       </div>

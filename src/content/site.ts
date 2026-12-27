@@ -10,8 +10,12 @@ export type ProjectImage = {
   alt: string;
   /** Optional line shown under the image. */
   caption?: string;
-  /** "contain" shows the original file whole and untouched, for app screenshots. The default fills the frame. */
-  fit?: "cover" | "contain";
+  /**
+   * "contain" shows the original file whole and untouched, for app screenshots.
+   * "page" fills the width and scrolls, for tall full-page designs.
+   * The default fills the frame.
+   */
+  fit?: "cover" | "contain" | "page";
 };
 
 export type CaseStudySection = {
@@ -36,7 +40,7 @@ export type Project = {
   featured?: boolean;
   /** Technologies shown on the card. Four or fewer read best. */
   tags?: string[];
-  /** Cover image for the card, inside /public. Greyscale until the card is hovered. */
+  /** Cover image for the card, inside /public. */
   image: string;
   /** Describe the image for screen readers. Leave empty while it is a placeholder. */
   imageAlt: string;
@@ -81,15 +85,6 @@ export const navigation = [
   { id: "projects", label: "Projects" },
   { id: "about", label: "About Me" },
   { id: "contact", label: "Contact Me" },
-];
-
-/** Stand-in copy. Delete once every project has its own case study. */
-const placeholderCaseStudy: Project["caseStudy"] = [
-  { heading: "Overview", body: "What the project is, who it is for, and what it helps them do." },
-  { heading: "The problem", body: "What was slow, missing or frustrating before this project existed." },
-  { heading: "The solution", body: "What you built, and the decisions that shaped how it works." },
-  { heading: "Technologies used", points: [{ label: "Frontend", text: "Technology, Technology" }] },
-  { heading: "The result", body: "What changed once people used it, and what you learned along the way." },
 ];
 
 /** Newest first. The catalog and the home page both follow this order. */
@@ -281,42 +276,136 @@ export const projects: Project[] = [
     // Add the live URL as `href` once the shop is back online. chiquis-garden.shop is a parked domain.
   },
   {
-    slug: "project-3",
-    title: "Project Title",
-    description: "A short description of the project goes here.",
+    slug: "sneakhaven",
+    title: "SneakHaven",
+    description: "A sneaker resell store concept, designed from first browse to checkout.",
     category: "Academic",
-    year: "Year",
-    role: "Your role",
+    year: "2025",
+    role: "UI Designer",
     featured: true,
-    tags: ["Technology", "Technology"],
-    image: "/projects/monolith-3.webp",
-    imageAlt: "",
+    tags: ["UI Design", "Adobe Illustrator"],
+    image: "/projects/sneakhaven-home.png",
+    imageAlt: "The SneakHaven home page, with a red and white sneaker banner reading Stay Tuned.",
+    imagePosition: "50% 0%",
     gallery: [
-      { src: "/projects/monolith-3.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-4.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-1.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-2.webp", alt: "", caption: "What this close-up shows." },
+      {
+        src: "/projects/sneakhaven-home.png",
+        alt: "The SneakHaven home page: a Stay Tuned sneaker banner, exclusive collections, collaborations and sport categories.",
+        caption: "Home page with drops and collabs",
+        fit: "page",
+      },
+      {
+        src: "/projects/sneakhaven-shop.png",
+        alt: "A four-column grid of sneakers beside a menu of arrivals, offers, releases and brands.",
+        caption: "Product grid",
+        fit: "page",
+      },
+      {
+        src: "/projects/sneakhaven-product.png",
+        alt: "A sneaker detail panel with a photo gallery, description, sizes, add to cart button and reviews.",
+        caption: "Product detail and reviews",
+        fit: "page",
+      },
+      {
+        src: "/projects/sneakhaven-checkout.png",
+        alt: "A checkout with two pairs of sneakers, an order summary, a voucher field and suggested products.",
+        caption: "Cart and checkout",
+        fit: "page",
+      },
+      {
+        src: "/projects/sneakhaven-login.png",
+        alt: "A login form over a black and white streetwear illustration.",
+        caption: "Login",
+        fit: "page",
+      },
     ],
-    caseStudy: placeholderCaseStudy,
+    caseStudy: [
+      {
+        heading: "Overview",
+        body: "SneakHaven is a sneaker resell UI mockup covering the full e-commerce flow: browse, product detail, cart and checkout, and login. It was designed end-to-end in Adobe Illustrator.",
+      },
+      {
+        heading: "Highlights",
+        points: [
+          { label: "Drops up front", text: "Hero, collections and collab features that spotlight new releases." },
+          { label: "Product pages", text: "A product grid and detail page with a gallery, reviews and size selection." },
+          { label: "Complete shopping journey", text: "From browsing and product details to cart and checkout." },
+          { label: "Account access", text: "A login page with email and social sign-in options." },
+        ],
+      },
+      {
+        heading: "Design notes",
+        points: [
+          { label: "Product-first layout", text: "Clean pages with organized navigation and clear filtering." },
+          { label: "Consistent branding", text: "The SneakHaven identity carries across every screen." },
+        ],
+      },
+      { heading: "Tools", body: "Adobe Illustrator" },
+      {
+        heading: "Outcome",
+        body: "Delivered a cohesive UI kit for a sneaker marketplace, showcasing a complete buyer journey in one mockup set.",
+      },
+      {
+        heading: "Disclaimer",
+        body: "SneakHaven is a concept project. It is not affiliated with or endorsed by Nike, or any other brand or artist shown in the designs.",
+      },
+    ],
   },
   {
-    slug: "project-4",
-    title: "Project Title",
-    description: "A short description of the project goes here.",
-    category: "Personal",
-    year: "Year",
-    role: "Your role",
+    slug: "inventory-management-system",
+    title: "Inventory Management System",
+    description: "A lightweight Windows app that helps small teams manage products, with fast search and clean data.",
+    category: "Academic",
+    year: "2024",
+    role: "Developer",
     featured: true,
-    tags: ["Technology", "Technology"],
-    image: "/projects/monolith-4.webp",
-    imageAlt: "",
+    tags: ["C#", "Windows Forms", "SQL Server"],
+    image: "/projects/inventory-desktop.jpg",
+    imageAlt: "The Inventory Management System window open on a dark desktop.",
+    imagePosition: "28% 50%",
     gallery: [
-      { src: "/projects/monolith-4.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-1.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-2.webp", alt: "", caption: "What this close-up shows." },
-      { src: "/projects/monolith-3.webp", alt: "", caption: "What this close-up shows." },
+      {
+        src: "/projects/inventory-app.png",
+        alt: "The app window: a product form with add, update, delete and clear buttons, a product table, and search filters below.",
+        caption: "Products, search and filters",
+        fit: "contain",
+      },
+      {
+        src: "/projects/inventory-desktop.jpg",
+        alt: "The app open on a dark desktop, with five products listed and one selected for editing.",
+        caption: "Editing a selected product",
+        fit: "contain",
+      },
     ],
-    caseStudy: placeholderCaseStudy,
+    caseStudy: [
+      {
+        heading: "Overview",
+        body: "A lightweight Windows Forms app that lets small teams manage products with fast CRUD, multi-filter search and built-in validation. It keeps data clean, prevents duplicates and calculates totals automatically.",
+      },
+      {
+        heading: "Highlights",
+        points: [
+          { label: "Product management", text: "Add, edit and delete products with supplier, date and pricing details." },
+          { label: "Live filtering", text: "Filter by supplier, date range and price for quick lookups." },
+          { label: "Automatic totals", text: "Quantity × price is calculated for you, with guardrails that block bad data." },
+          { label: "Quick edits", text: "Work directly from the data grid, with safe multi-delete that asks for confirmation." },
+          { label: "Safe queries", text: "Parameterized queries everywhere to avoid SQL injection." },
+        ],
+      },
+      {
+        heading: "Technologies used",
+        points: [
+          { label: "Desktop app", text: "Windows Forms (C#)" },
+          { label: "Data access", text: "ADO.NET (SqlClient)" },
+          { label: "Database", text: "SQL Server LocalDB" },
+          { label: "Framework", text: ".NET Framework 4.7.2" },
+        ],
+      },
+      {
+        heading: "Outcome",
+        body: "Delivered a working desktop app that keeps inventory accurate, searches fast and data safe. It was solid practice in WinForms, SQL Server and defensive data handling.",
+      },
+    ],
   },
 ];
 

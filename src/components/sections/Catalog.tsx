@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { buttonStyle } from "@/components/ui/button";
 import { Highlight } from "@/components/ui/Highlight";
 import { ProjectCard } from "@/components/ui/ProjectCard";
@@ -32,16 +32,17 @@ export function Catalog() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         {categories.length > 2 && (
           <MotionConfig reducedMotion="user">
-            <motion.div
-              layoutScroll
+            <div
               role="group"
               aria-label="Filter by type"
-              className="nav-bar flex max-w-full [scrollbar-width:none] overflow-x-auto rounded-full p-1"
+              className="nav-bar relative flex max-w-full [scrollbar-width:none] overflow-x-auto rounded-full p-1"
             >
+              <Highlight item={category} />
               {categories.map((name) => (
                 <button
                   key={name}
                   type="button"
+                  data-item={name}
                   aria-pressed={category === name}
                   onClick={() => {
                     setCategory(name);
@@ -49,11 +50,10 @@ export function Catalog() {
                   }}
                   className={`relative flex h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-[0.9rem] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:-outline-offset-2 sm:px-5 sm:text-base ${category === name ? "text-white" : "text-bone/90 hover:text-white"}`}
                 >
-                  {category === name && <Highlight layoutId="catalog-highlight" />}
                   <span className="relative">{name}</span>
                 </button>
               ))}
-            </motion.div>
+            </div>
           </MotionConfig>
         )}
         <p aria-live="polite" className="text-base text-silver">
