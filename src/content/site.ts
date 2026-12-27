@@ -78,7 +78,7 @@ export const site = {
   description:
     "Vaughn Torreno is a full-stack developer and designer based in Manila, Philippines.",
   /** Put the PDF in /public and set this to "/resume.pdf". */
-  resume: "",
+  resume: "/resume.pdf",
 };
 
 export const navigation = [
@@ -438,9 +438,9 @@ export const experience: Experience[] = [
 ];
 
 export const socials: SocialLink[] = [
-  { label: "Email", href: "", handle: "Add your email" },
-  { label: "GitHub", href: "", handle: "Add your profile" },
-  { label: "LinkedIn", href: "", handle: "Add your profile" },
-  { label: "Facebook", href: "", handle: "Add your profile" },
-  { label: "Instagram", href: "", handle: "Add your profile" },
+  { label: "Email", href: "mailto:vaughntorreno@gmail.com", handle: "vaughntorreno@gmail.com" },
+  { label: "GitHub", href: "https://github.com/s9iko", handle: "@s9iko" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/vaughn-torreno/", handle: "Vaughn Torreno" },
+  { label: "Facebook", href: "https://www.facebook.com/vghntrrno/", handle: "Vaughn Torreno" },
+  { label: "Instagram", href: "https://www.instagram.com/vghntrrno/", handle: "@vghntrrno" },
 ];
