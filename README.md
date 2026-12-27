@@ -16,7 +16,7 @@ Everything you need to change is in `src/content/site.ts`.
 | --- | --- |
 | Projects | `projects`: see "Adding a project" below |
 | Contact links | `socials`: set `href` and `handle`. A row becomes a link once `href` is set |
-| Resume | Add the PDF to `public`, then set `site.resume` to `"/resume.pdf"` |
+| Resume | Add the PDF to `public`, then set `site.resume` to `"/Torreno_Vaughn_Resume.pdf"` |
 | Bio and experience | `about` and `experience` |
 
 ## Adding a project

@@ -77,8 +77,8 @@ export const site = {
   location: "Manila, Philippines",
   description:
     "Vaughn Torreno is a full-stack developer and designer based in Manila, Philippines.",
-  /** Put the PDF in /public and set this to "/resume.pdf". */
-  resume: "/resume.pdf",
+  /** Put the PDF in /public and set this to "/Torreno_Vaughn_Resume.pdf". */
+  resume: "/Torreno_Vaughn_Resume.pdf",
 };
 
 export const navigation = [
