@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonStyle } from "@/components/ui/button";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { projects } from "@/content/site";
+import { isLite } from "@/lib/graphics";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 const featured = projects.filter((project) => project.featured);
@@ -38,6 +39,7 @@ export function Projects() {
             clearProps: "transform,opacity",
             scrollTrigger: { trigger: card, start: "top 92%", once: true },
           });
+          if (isLite()) return;
           gsap.fromTo(
             card.querySelector("[data-drift]"),
             { yPercent: -5 },
@@ -82,6 +84,7 @@ export function Projects() {
                 key={project.slug}
                 project={project}
                 sizes={sizes}
+                eager
                 className={`aspect-square md:aspect-auto md:h-[23rem] ${frame}`}
               />
             );

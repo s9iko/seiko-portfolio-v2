@@ -10,10 +10,12 @@ type ProjectCardProps = {
   className: string;
   /** Rendered image width for next/image. Wide covers are cropped, so this exceeds the card's width. */
   sizes: string;
+  /** Fetch the cover with the page, rather than when it scrolls near. */
+  eager?: boolean;
 };
 
 /** Opens the case study of its project. */
-export function ProjectCard({ project, className, sizes }: ProjectCardProps) {
+export function ProjectCard({ project, className, sizes, eager = false }: ProjectCardProps) {
   const { slug, title, description, tags, image, imageAlt, imagePosition } = project;
 
   return (
@@ -26,6 +28,9 @@ export function ProjectCard({ project, className, sizes }: ProjectCardProps) {
             alt={imageAlt}
             fill
             sizes={sizes}
+            loading={eager ? "eager" : "lazy"}
+            // The card and its cover appear together, never an empty card first.
+            decoding="sync"
             style={{ objectPosition: imagePosition }}
             className="object-cover"
           />

@@ -3,7 +3,10 @@
 import { useRef } from "react";
 import { site } from "@/content/site";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { isLite } from "@/lib/graphics";
 import { entered, heroReady } from "@/lib/loading";
+import { createFilm } from "./film";
+import { CAMERA, DOORS } from "./gate";
 import { createScene, type SceneState } from "./scene";
 
 export function Hero() {
@@ -14,10 +17,10 @@ export function Hero() {
   useGSAP(
     () => {
       const section = root.current!;
-      const state: SceneState = { intro: 0, open: 0, travel: 0, look: 0 };
+      const state: SceneState = { intro: 0, open: 0, travel: 0, scroll: 0, look: 0 };
 
       // Each half of the name is fixed to its door leaf.
-      const scene = createScene(
+      const scene = (isLite() ? createFilm : createScene)(
         canvas.current!,
         state,
         ({ scale, shift }) => {
@@ -94,8 +97,9 @@ export function Hero() {
             },
           })
           .to("[data-details]", { opacity: 0, duration: 0.14 }, 0)
-          .to(state, { open: 1, duration: 0.72, ease: "power1.inOut" }, 0)
-          .to(state, { travel: 1, duration: 0.86, ease: "power2.in" }, 0.1)
+          .to(state, { scroll: 1, duration: 1 }, 0)
+          .to(state, { open: 1, duration: DOORS.duration, ease: DOORS.ease }, DOORS.at)
+          .to(state, { travel: 1, duration: CAMERA.duration, ease: CAMERA.ease }, CAMERA.at)
           .to(name.current, { opacity: 0, duration: 0.14 }, 0.52)
           .to("[data-dark]", { opacity: 1, duration: 0.3, ease: "power1.in" }, 0.7);
 

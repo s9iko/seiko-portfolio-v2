@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { isLite } from "@/lib/graphics";
 import { enter, finish, firstView, isLoading } from "@/lib/loading";
 
 /**
@@ -13,6 +14,8 @@ export function Loader() {
 
   useGSAP(
     () => {
+      // On every page, before anything is uncovered.
+      isLite();
       if (!isLoading()) {
         enter();
         return;

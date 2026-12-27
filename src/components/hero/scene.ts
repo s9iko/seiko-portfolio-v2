@@ -1,3 +1,4 @@
+import { DISTANCE, FOCAL, HORIZON, INSIDE, OPENING, SEAM } from "./gate";
 import { fragment, vertex } from "./shaders";
 
 /** Animated by GSAP, read once per frame by the renderer. */
@@ -8,6 +9,8 @@ export type SceneState = {
   open: number;
   /** 0 is the opening shot, 1 is inside the hall. */
   travel: number;
+  /** The hero's scroll itself, 0 to 1, which places the filmed frames. */
+  scroll: number;
   /** Pointer drift, -1 to 1. */
   look: number;
 };
@@ -20,15 +23,8 @@ export type DoorView = {
   shift: number;
 };
 
-/** Horizon height as a fraction of the viewport, from the bottom. Mirrored by --horizon in CSS. */
-const HORIZON = 0.27;
-/** Mirrors FOCAL in the shader. */
-const FOCAL = 1.5;
 /** Outer radius of the carved sun, in world units. */
 const SUN_RADIUS = 4.3;
-const SEAM = 0.045;
-const OPENING = 7;
-const INSIDE = 6;
 /** Data, not a picture: silhouette in red, steel in green, rim light in blue. */
 const FIGURE = "/scenes/warrior.webp";
 
@@ -94,10 +90,11 @@ export function createScene(
   let frame = 0;
   let last = 0;
   let clock = 0;
-  // Adaptive resolution: frame times are averaged over short windows.
-  let frames = 0;
+  // Adaptive resolution: frame times are gathered over short windows.
+  let times: number[] = [];
   let total = 0;
-  let trial: { quality: number; average: number } | null = null;
+  let watched = 0;
+  let trial: { quality: number; pace: number } | null = null;
   let settled = false;
   let look = 0;
 
@@ -113,14 +110,19 @@ export function createScene(
 
   /** Lowers the resolution when frames run late, and takes it back if that did not help. */
   const adapt = (delta: number) => {
-    // Ignore the busy first moments of the page, and one-off hitches.
-    if (settled || clock < 1.5 || delta > 100) return;
+    // Ignore the busy first moments of the page, and returns to a sleeping tab.
+    if (settled || delta > 1000) return;
+    watched += delta;
+    if (watched < 1500) return;
+    times.push(delta);
     total += delta;
-    if (++frames < 40) return;
-    const average = total / frames;
-    frames = 0;
+    // Forty frames, or about a second on a slow card.
+    if (times.length < 40 && (times.length < 5 || total < 1200)) return;
+    // The middle value, so one-off hitches do not count.
+    const pace = times.sort((a, b) => a - b)[times.length >> 1];
+    times = [];
     total = 0;
-    if (trial && average > trial.average * 0.88) {
+    if (trial && pace > trial.pace * 0.88) {
       // Something other than the GPU sets the pace, such as a throttled tab.
       quality = trial.quality;
       settled = true;
@@ -128,8 +130,8 @@ export function createScene(
       return;
     }
     trial = null;
-    if (average > 24 && quality > 0.5) {
-      trial = { quality, average };
+    if (pace > 24 && quality > 0.5) {
+      trial = { quality, pace };
       quality = Math.max(0.5, quality * 0.78);
       applySize();
     }
@@ -137,7 +139,7 @@ export function createScene(
 
   const draw = () => {
     // Stand further back on narrow screens so the whole sun stays in frame.
-    const distance = Math.max(33, (SUN_RADIUS * FOCAL * height) / (0.34 * width));
+    const distance = Math.max(DISTANCE, (SUN_RADIUS * FOCAL * height) / (0.34 * width));
     const camera = -distance + state.travel * (distance + INSIDE);
     const open = SEAM + state.open * OPENING;
 
@@ -176,11 +178,10 @@ export function createScene(
   const tick = (now: number) => {
     const delta = now - last;
     last = now;
-    if (delta < 250) {
-      clock += delta / 1000;
-      look += (state.look - look) * Math.min(1, delta / 900);
-      adapt(delta);
-    }
+    const step = Math.min(delta, 250);
+    clock += step / 1000;
+    look += (state.look - look) * (step / 900);
+    adapt(delta);
     draw();
     frame = requestAnimationFrame(tick);
   };
