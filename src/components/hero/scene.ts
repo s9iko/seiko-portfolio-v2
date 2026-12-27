@@ -26,7 +26,7 @@ export type DoorView = {
 /** Outer radius of the carved sun, in world units. */
 const SUN_RADIUS = 4.3;
 /** Data, not a picture: silhouette in red, steel in green, rim light in blue. */
-const FIGURE = "/scenes/warrior.webp";
+export const FIGURE = "/scenes/warrior.webp";
 
 const UNIFORMS = ["uRes", "uTime", "uIntro", "uOpen", "uCamera", "uLook", "uHorizon", "uPresent"] as const;
 

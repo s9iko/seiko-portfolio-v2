@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { navigation, site } from "@/content/site";
+import { isLite } from "@/lib/graphics";
 import { Monogram } from "./Monogram";
 import { Highlight } from "./Highlight";
 
@@ -54,6 +55,16 @@ export function Navigation() {
   const Anchor = onHome ? "a" : Link;
   const base = onHome ? "" : "/";
 
+  // The navbar is on every page, so it is what sets the `lite` class.
+  useEffect(() => {
+    isLite();
+  }, []);
+
+  // On the home page the hero brings the navbar in with its intro. Elsewhere there is nothing to wait for.
+  useEffect(() => {
+    if (!onHome) document.documentElement.classList.add("entered");
+  }, [onHome]);
+
   return (
     <MotionConfig reducedMotion="user">
       <a
@@ -62,8 +73,8 @@ export function Navigation() {
       >
         Skip to projects
       </a>
-      <header className="arrive pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex justify-center px-3 md:top-6">
-        <nav aria-label="Main" className="nav-bar pointer-events-auto relative rounded-full p-1">
+      <header className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex justify-center px-3 md:top-6">
+        <nav aria-label="Main" className="nav-bar arrive pointer-events-auto relative rounded-full p-1">
           <Highlight item={home ? "home" : active} />
           <ul className="flex items-center sm:gap-0.5">
             <li>

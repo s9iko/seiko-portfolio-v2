@@ -1,15 +1,21 @@
 "use client";
 
 import { useRef } from "react";
+import { preload } from "react-dom";
 import { site } from "@/content/site";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { isLite } from "@/lib/graphics";
-import { entered, heroReady } from "@/lib/loading";
 import { createFilm } from "./film";
 import { CAMERA, DOORS } from "./gate";
-import { createScene, type SceneState } from "./scene";
+import { createScene, FIGURE, type SceneState } from "./scene";
+
+/** Longest the intro waits for the scene, in milliseconds, so a slow image never holds back the name. */
+const PATIENCE = 250;
 
 export function Hero() {
+  // Fetched with the page, not after its scripts, so the gate can light at once.
+  preload(FIGURE, { as: "image", fetchPriority: "high" });
+
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const name = useRef<HTMLHeadingElement>(null);
@@ -19,6 +25,15 @@ export function Hero() {
       const section = root.current!;
       const state: SceneState = { intro: 0, open: 0, travel: 0, scroll: 0, look: 0 };
 
+      let markReady!: () => void;
+      const ready = new Promise<void>((resolve) => (markReady = resolve));
+      const patience = setTimeout(markReady, PATIENCE);
+      // The gate itself shows only once it is complete, however long that takes.
+      const onScene = () => {
+        if (canvas.current) canvas.current.dataset.ready = "";
+        markReady();
+      };
+
       // Each half of the name is fixed to its door leaf.
       const scene = (isLite() ? createFilm : createScene)(
         canvas.current!,
@@ -27,9 +42,12 @@ export function Hero() {
           name.current?.style.setProperty("--door-scale", scale.toFixed(4));
           name.current?.style.setProperty("--door-shift", `${shift.toFixed(2)}px`);
         },
-        heroReady,
+        onScene,
       );
-      if (!scene) heroReady();
+      if (!scene) {
+        canvas.current!.parentElement!.dataset.fallback = "";
+        markReady();
+      }
 
       const resize = new ResizeObserver(() => scene?.resize());
       resize.observe(canvas.current!);
@@ -55,32 +73,34 @@ export function Hero() {
         window.addEventListener("pointermove", onPointer, { passive: true });
 
         // The light reaches the letters nearest the seam first.
-        const intro = gsap.timeline({ paused: true }).to(state, { intro: 1, duration: 3.2, ease: "power2.inOut" }, 0);
+        const intro = gsap.timeline({ paused: true }).to(state, { intro: 1, duration: 0.6, ease: "power2.out" }, 0);
         gsap.utils.toArray<HTMLElement>("[data-word]").forEach((word, index) => {
           intro.fromTo(
             word.querySelectorAll("[data-letter]"),
-            { opacity: 0, x: index ? -26 : 26 },
+            { opacity: 0, x: index ? -12 : 12 },
             {
               opacity: 1,
               x: 0,
-              duration: 1.9,
+              duration: 0.4,
               ease: "power3.out",
-              stagger: { each: 0.13, from: index ? "start" : "end" },
+              stagger: { each: 0.02, from: index ? "start" : "end" },
             },
-            1.35,
+            0,
           );
         });
-        intro.fromTo("[data-detail]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, stagger: 0.15 }, 2.5);
+        intro.fromTo("[data-detail]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, stagger: 0.04 }, 0.15);
 
         // Arriving mid-page or scrolling early should never wait for the intro.
         if (window.scrollY > 40) intro.progress(1);
 
-        // Nothing renders or plays until the loading screen starts to lift.
+        // The gate lights as soon as its scene has loaded.
         let active = true;
-        entered.then(() => {
+        ready.then(() => {
           if (!active) return;
           visible.observe(section);
           intro.play();
+          // The navbar arrives with the name.
+          document.documentElement.classList.add("entered");
         });
 
         const scroll = gsap
@@ -112,7 +132,10 @@ export function Hero() {
         };
       });
 
-      return () => resize.disconnect();
+      return () => {
+        clearTimeout(patience);
+        resize.disconnect();
+      };
     },
     { scope: root },
   );

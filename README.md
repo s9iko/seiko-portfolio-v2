@@ -40,19 +40,12 @@ src/
   app/                  layout, page, theme tokens (globals.css), projects/ (catalog page)
   content/site.ts       all copy, links and projects
   lib/gsap.ts           GSAP plugin registration
-  lib/loading.ts        loading screen: what it waits for, and its handover to the hero
   lib/project-url.ts    opens and closes case studies through the URL
   components/
     hero/               Hero, WebGL renderer (scene.ts), GLSL (shaders.ts)
     sections/           Projects, Catalog, About, Contact
-    ui/                 Loader, Navigation, ProjectCard, ProjectDialog, Carousel, Backdrop, buttons, icons
+    ui/                 Navigation, ProjectCard, ProjectDialog, Carousel, Backdrop, buttons, icons
 ```
-
-## How the loading screen works
-
-`Loader.tsx` covers the page on every full load, but not on links between pages or straight to a case study.
-It waits for the fonts, the page and the hero's scene, for 8 seconds at most, then hands over to the hero's
-intro. The line closes to the centre of the screen, where the seam of the gate is about to light.
 
 ## How the hero works
 
