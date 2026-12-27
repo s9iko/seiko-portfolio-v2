@@ -56,13 +56,14 @@ function createProgram(gl: WebGLRenderingContext) {
 }
 
 /**
- * Renders the gate. Returns null when WebGL is unavailable, in which case the
- * CSS backdrop behind the canvas remains visible.
+ * Renders the gate, and reports when the warrior has joined it. Returns null when
+ * WebGL is unavailable, in which case the CSS backdrop behind the canvas remains visible.
  */
 export function createScene(
   canvas: HTMLCanvasElement,
   state: SceneState,
   onView: (view: DoorView) => void,
+  onReady: () => void,
 ) {
   const gl = canvas.getContext("webgl", {
     alpha: false,
@@ -158,7 +159,7 @@ export function createScene(
   // The warrior joins the scene once his image has loaded. The sampler reads unit 0 by default.
   const picture = new Image();
   picture.onload = () => {
-    if (gl.isContextLost()) return;
+    if (gl.isContextLost()) return onReady();
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -167,7 +168,9 @@ export function createScene(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.uniform1f(loc.uPresent, 1);
     draw();
+    onReady();
   };
+  picture.onerror = onReady;
   picture.src = FIGURE;
 
   const tick = (now: number) => {

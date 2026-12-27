@@ -65,7 +65,7 @@ export function Catalog() {
 
       <ul ref={grid} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {visible.map((project) => (
-          <li key={project.slug} className="part">
+          <li key={project.slug} className="rise">
             <ProjectCard
               project={project}
               sizes="(min-width: 1152px) 850px, (min-width: 1024px) 76vw, (min-width: 768px) 90vw, 200vw"

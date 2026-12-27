@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Jost } from "next/font/google";
 import localFont from "next/font/local";
+import { Loader } from "@/components/ui/Loader";
 import { Navigation } from "@/components/ui/Navigation";
 import { ProjectDialog } from "@/components/ui/ProjectDialog";
 import { site } from "@/content/site";
+import { loadingScript } from "@/lib/loading";
 import "./globals.css";
 
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"] });
@@ -41,9 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: loadingScript }} />
       </head>
       <body>
+        <Loader />
         <Navigation />
         {children}
         {/* Reads the open project from the URL, which is only known in the browser. */}

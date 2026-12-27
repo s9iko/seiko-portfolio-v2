@@ -20,7 +20,7 @@ export function ProjectCard({ project, className, sizes }: ProjectCardProps) {
     <article data-project className={`group relative isolate overflow-hidden bg-charcoal ${className}`}>
       {/* Taller than its frame, so it can drift while the page scrolls. */}
       <div data-drift className="absolute inset-x-0 -inset-y-[8%]">
-        <div className="relative size-full transition-transform duration-[1800ms] ease-gate group-hover:scale-[1.04]">
+        <div className="relative size-full transition-transform duration-500 ease-gate group-hover:scale-[1.04]">
           <Image
             src={image}
             alt={imageAlt}
@@ -50,7 +50,7 @@ export function ProjectCard({ project, className, sizes }: ProjectCardProps) {
           <Plus
             aria-hidden
             strokeWidth={1.25}
-            className="size-5 shrink-0 transition-transform duration-500 ease-gate group-hover:rotate-90"
+            className="size-5 shrink-0 transition-transform duration-300 ease-gate group-hover:rotate-90"
           />
         </h3>
         <p className="order-last w-full text-base leading-snug text-silver">{description}</p>

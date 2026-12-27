@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { site } from "@/content/site";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { entered, heroReady } from "@/lib/loading";
 import { createScene, type SceneState } from "./scene";
 
 export function Hero() {
@@ -16,10 +17,16 @@ export function Hero() {
       const state: SceneState = { intro: 0, open: 0, travel: 0, look: 0 };
 
       // Each half of the name is fixed to its door leaf.
-      const scene = createScene(canvas.current!, state, ({ scale, shift }) => {
-        name.current?.style.setProperty("--door-scale", scale.toFixed(4));
-        name.current?.style.setProperty("--door-shift", `${shift.toFixed(2)}px`);
-      });
+      const scene = createScene(
+        canvas.current!,
+        state,
+        ({ scale, shift }) => {
+          name.current?.style.setProperty("--door-scale", scale.toFixed(4));
+          name.current?.style.setProperty("--door-shift", `${shift.toFixed(2)}px`);
+        },
+        heroReady,
+      );
+      if (!scene) heroReady();
 
       const resize = new ResizeObserver(() => scene?.resize());
       resize.observe(canvas.current!);
@@ -36,7 +43,6 @@ export function Hero() {
         const visible = new IntersectionObserver(([entry]) =>
           entry.isIntersecting ? scene?.start() : scene?.stop(),
         );
-        visible.observe(section);
 
         const onPointer = (event: PointerEvent) => {
           if (event.pointerType === "mouse") {
@@ -46,7 +52,7 @@ export function Hero() {
         window.addEventListener("pointermove", onPointer, { passive: true });
 
         // The light reaches the letters nearest the seam first.
-        const intro = gsap.timeline().to(state, { intro: 1, duration: 3.2, ease: "power2.inOut" }, 0);
+        const intro = gsap.timeline({ paused: true }).to(state, { intro: 1, duration: 3.2, ease: "power2.inOut" }, 0);
         gsap.utils.toArray<HTMLElement>("[data-word]").forEach((word, index) => {
           intro.fromTo(
             word.querySelectorAll("[data-letter]"),
@@ -65,6 +71,14 @@ export function Hero() {
 
         // Arriving mid-page or scrolling early should never wait for the intro.
         if (window.scrollY > 40) intro.progress(1);
+
+        // Nothing renders or plays until the loading screen starts to lift.
+        let active = true;
+        entered.then(() => {
+          if (!active) return;
+          visible.observe(section);
+          intro.play();
+        });
 
         const scroll = gsap
           .timeline({
@@ -86,6 +100,7 @@ export function Hero() {
           .to("[data-dark]", { opacity: 1, duration: 0.3, ease: "power1.in" }, 0.7);
 
         return () => {
+          active = false;
           visible.disconnect();
           scene?.stop();
           window.removeEventListener("pointermove", onPointer);

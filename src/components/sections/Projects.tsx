@@ -27,14 +27,16 @@ export function Projects() {
     () => {
       const media = gsap.matchMedia();
       media.add(MOTION_OK, () => {
-        for (const card of gsap.utils.toArray<HTMLElement>("[data-project]")) {
-          // Each frame parts from a central seam, like the gate.
+        gsap.utils.toArray<HTMLElement>("[data-project]").forEach((card, index) => {
+          // Each card rises into place, the second of a row just behind the first.
           gsap.from(card, {
-            clipPath: "inset(0% 49.8% 0% 49.8%)",
-            duration: 1.9,
-            ease: "expo.inOut",
-            clearProps: "clipPath",
-            scrollTrigger: { trigger: card, start: "top 85%", once: true },
+            y: 36,
+            opacity: 0,
+            duration: 0.55,
+            delay: (index % 2) * 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: card, start: "top 92%", once: true },
           });
           gsap.fromTo(
             card.querySelector("[data-drift]"),
@@ -45,7 +47,7 @@ export function Projects() {
               scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true },
             },
           );
-        }
+        });
       });
     },
     { scope: root },
