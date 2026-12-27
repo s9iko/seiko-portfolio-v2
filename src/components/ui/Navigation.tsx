@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { navigation, site } from "@/content/site";
-import { GateMark } from "./GateMark";
+import { Monogram } from "./Monogram";
 import { Highlight } from "./Highlight";
 
 /** Returns the id of the home page section crossing the middle of the viewport. */
@@ -74,7 +74,7 @@ export function Navigation() {
                 aria-current={home ? "location" : undefined}
                 className={`${item} w-11 ${tone(home)}`}
               >
-                <GateMark className="relative size-6" />
+                <Monogram className="relative w-7" />
               </Anchor>
             </li>
             {navigation.map(({ id, label }) => (
