@@ -174,8 +174,8 @@
   /* The case study parts from a central seam, like the gate, and closes back into it. */
   .gate-dialog {
     transition:
-      display 0.45s allow-discrete,
-      overlay 0.45s allow-discrete;
+      display 0.22s allow-discrete,
+      overlay 0.22s allow-discrete;
   }
 
   .gate-dialog::backdrop {
@@ -183,14 +183,14 @@
     backdrop-filter: blur(12px);
     opacity: 0;
     transition:
-      opacity 0.45s,
-      display 0.45s allow-discrete,
-      overlay 0.45s allow-discrete;
+      opacity 0.22s,
+      display 0.22s allow-discrete,
+      overlay 0.22s allow-discrete;
   }
 
   .gate-panel {
     clip-path: inset(0% 50% 0% 50%);
-    transition: clip-path 0.45s cubic-bezier(0.7, 0, 0.3, 1);
+    transition: clip-path 0.22s cubic-bezier(0.7, 0, 0.3, 1);
   }
 
   .gate-dialog[open]::backdrop {
@@ -199,7 +199,7 @@
 
   .gate-dialog[open] .gate-panel {
     clip-path: inset(0% 0% 0% 0%);
-    transition: clip-path 0.9s var(--ease-gate);
+    transition: clip-path 0.4s var(--ease-gate);
   }
 
   @starting-style {
@@ -209,15 +209,6 @@
 
     .gate-dialog[open] .gate-panel {
       clip-path: inset(0% 50% 0% 50%);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .gate-dialog,
-    .gate-dialog::backdrop,
-    .gate-dialog .gate-panel,
-    .gate-dialog[open] .gate-panel {
-      transition: none;
     }
   }
 
@@ -285,13 +276,6 @@
   }
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-
 @keyframes appear {
   from {
     opacity: 0;
@@ -317,39 +301,41 @@
   }
 }
 
-/* Intro start states apply only when scripts run and motion is welcome. */
-@media (prefers-reduced-motion: no-preference) {
-  .fog::before {
-    animation: fog-drift 110s linear infinite;
-  }
+/* Slow drift of light and fog, whether or not motion is reduced. */
+.fog::before {
+  animation: fog-drift 110s linear infinite;
+}
 
-  .fog::after {
-    animation: fog-drift 170s linear infinite reverse;
-  }
+.fog::after {
+  animation: fog-drift 170s linear infinite reverse;
+}
 
-  .glow {
-    animation: glow-breathe 16s ease-in-out infinite;
-  }
+.glow {
+  animation: glow-breathe 16s ease-in-out infinite;
+}
 
-  /* Catalog cards rise into place as they join the grid. */
-  .rise {
-    animation: rise 0.55s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
-  }
+/* Catalog cards rise into place as they join the grid. */
+.rise {
+  animation: rise 0.55s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+}
 
-  .js .intro-hidden {
-    visibility: hidden;
-  }
+/*
+ * The entrance, the same whether or not motion is reduced. Start states apply only when scripts run,
+ * and lift with `entered`, which the hero sets as its intro begins.
+ */
+.js:not(.entered) .intro-hidden {
+  visibility: hidden;
+}
 
-  .js .intro-dark {
-    opacity: 0;
-  }
+.js:not(.entered) .intro-dark {
+  opacity: 0;
+}
 
-  .js .arrive {
-    /* Not `both`: a lingering opacity animation would disable the glass blur. */
-    animation: arrive 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) backwards paused;
-  }
+.js .arrive {
+  /* Not `both`: a lingering opacity animation would disable the glass blur. */
+  animation: appear 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) backwards paused;
+}
 
-  .js.entered .arrive {
-    animation-play-state: running;
-  }
+.js.entered .arrive {
+  animation-play-state: running;
 }

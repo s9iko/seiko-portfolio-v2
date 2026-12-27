@@ -21,34 +21,36 @@ export function About() {
             scrollTrigger: { trigger: "[data-hall]", start: "top bottom", end: "bottom top", scrub: true },
           },
         );
-        // Light travels across the words at reading pace.
-        gsap.fromTo(
-          "[data-word]",
-          { opacity: 0.25 },
-          {
-            opacity: 1,
-            ease: "none",
-            stagger: 0.1,
-            scrollTrigger: { trigger: "[data-bio]", start: "top 82%", end: "bottom 58%", scrub: 0.4 },
-          },
-        );
-        // Light runs down the timeline as it is read, and wakes each marker it reaches.
-        gsap.from("[data-progress]", {
-          scaleY: 0,
-          ease: "none",
-          scrollTrigger: { trigger: "[data-timeline]", start: "top 65%", end: "bottom 65%", scrub: 0.4 },
-        });
-        for (const entry of gsap.utils.toArray<HTMLElement>("[data-entry]")) {
-          const marker = entry.querySelector("[data-marker]");
-          gsap
-            .timeline({
-              defaults: { ease: "none" },
-              scrollTrigger: { trigger: marker, start: "center 72%", end: "center 60%", scrub: 0.4 },
-            })
-            .from(entry.querySelector("[data-lit]"), { opacity: 0 }, 0)
-            .from(entry.querySelectorAll("[data-reveal]"), { opacity: 0.35 }, 0);
-        }
       });
+
+      // The rest plays with reduced motion too.
+      // Light travels across the words at reading pace.
+      gsap.fromTo(
+        "[data-word]",
+        { opacity: 0.25 },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.1,
+          scrollTrigger: { trigger: "[data-bio]", start: "top 82%", end: "bottom 58%", scrub: 0.4 },
+        },
+      );
+      // Light runs down the timeline as it is read, and wakes each marker it reaches.
+      gsap.from("[data-progress]", {
+        scaleY: 0,
+        ease: "none",
+        scrollTrigger: { trigger: "[data-timeline]", start: "top 65%", end: "bottom 65%", scrub: 0.4 },
+      });
+      for (const entry of gsap.utils.toArray<HTMLElement>("[data-entry]")) {
+        const marker = entry.querySelector("[data-marker]");
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: marker, start: "center 72%", end: "center 60%", scrub: 0.4 },
+          })
+          .from(entry.querySelector("[data-lit]"), { opacity: 0 }, 0)
+          .from(entry.querySelectorAll("[data-reveal]"), { opacity: 0.35 }, 0);
+      }
     },
     { scope: root },
   );

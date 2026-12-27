@@ -10,7 +10,7 @@ import { CAMERA, DOORS } from "./gate";
 import { createScene, FIGURE, type SceneState } from "./scene";
 
 /** Longest the intro waits for the scene, in milliseconds, so a slow image never holds back the name. */
-const PATIENCE = 250;
+const PATIENCE = 600;
 
 export function Hero() {
   // Fetched with the page, not after its scripts, so the gate can light at once.
@@ -52,18 +52,78 @@ export function Hero() {
       const resize = new ResizeObserver(() => scene?.resize());
       resize.observe(canvas.current!);
 
-      const media = gsap.matchMedia();
+      // The entrance is the same for everyone: a short fade, with nothing moving across the screen.
+      let still = false;
+      const intro = gsap.timeline({ paused: true }).to(
+        state,
+        {
+          intro: 1,
+          duration: 0.6,
+          ease: "power2.out",
+          // The filmed gate does not run with reduced motion, so each step is drawn here.
+          onUpdate: () => {
+            if (still) scene?.draw();
+          },
+        },
+        0,
+      );
+      // The light reaches the letters nearest the seam first.
+      gsap.utils.toArray<HTMLElement>("[data-word]").forEach((word, index) => {
+        intro.fromTo(
+          word.querySelectorAll("[data-letter]"),
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.4,
+            ease: "power3.out",
+            stagger: { each: 0.02, from: index ? "start" : "end" },
+          },
+          0,
+        );
+      });
+      intro.fromTo("[data-detail]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, stagger: 0.04 }, 0.15);
 
-      media.add("(prefers-reduced-motion: reduce)", () => {
-        // One still frame of the lit gate.
-        state.intro = 1;
-        scene?.draw();
+      let active = true;
+      ready.then(() => {
+        if (!active) return;
+        // Arriving mid-page or scrolling early should never wait for the intro.
+        if (window.scrollY > 40) intro.progress(1);
+        else intro.play();
+        // The navbar arrives with the name.
+        document.documentElement.classList.add("entered");
       });
 
-      media.add(MOTION_OK, () => {
+      const media = gsap.matchMedia();
+
+      /** Renders the gate while it is on screen, once the intro may begin. Returns how to stop. */
+      const run = () => {
         const visible = new IntersectionObserver(([entry]) =>
           entry.isIntersecting ? scene?.start() : scene?.stop(),
         );
+        let running = true;
+        ready.then(() => {
+          if (running) visible.observe(section);
+        });
+        return () => {
+          running = false;
+          visible.disconnect();
+          scene?.stop();
+        };
+      };
+
+      // The haze drifts, but the doors and the camera hold: no scroll sequence, and no following the pointer.
+      media.add("(prefers-reduced-motion: reduce)", () => {
+        if (!isLite()) return run();
+        // The film has no haze to move, and its scroll frames are not needed.
+        still = true;
+        scene?.draw();
+        return () => {
+          still = false;
+        };
+      });
+
+      media.add(MOTION_OK, () => {
+        const stop = run();
 
         const onPointer = (event: PointerEvent) => {
           if (event.pointerType === "mouse") {
@@ -71,37 +131,6 @@ export function Hero() {
           }
         };
         window.addEventListener("pointermove", onPointer, { passive: true });
-
-        // The light reaches the letters nearest the seam first.
-        const intro = gsap.timeline({ paused: true }).to(state, { intro: 1, duration: 0.6, ease: "power2.out" }, 0);
-        gsap.utils.toArray<HTMLElement>("[data-word]").forEach((word, index) => {
-          intro.fromTo(
-            word.querySelectorAll("[data-letter]"),
-            { opacity: 0, x: index ? -12 : 12 },
-            {
-              opacity: 1,
-              x: 0,
-              duration: 0.4,
-              ease: "power3.out",
-              stagger: { each: 0.02, from: index ? "start" : "end" },
-            },
-            0,
-          );
-        });
-        intro.fromTo("[data-detail]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, stagger: 0.04 }, 0.15);
-
-        // Arriving mid-page or scrolling early should never wait for the intro.
-        if (window.scrollY > 40) intro.progress(1);
-
-        // The gate lights as soon as its scene has loaded.
-        let active = true;
-        ready.then(() => {
-          if (!active) return;
-          visible.observe(section);
-          intro.play();
-          // The navbar arrives with the name.
-          document.documentElement.classList.add("entered");
-        });
 
         const scroll = gsap
           .timeline({
@@ -124,15 +153,15 @@ export function Hero() {
           .to("[data-dark]", { opacity: 1, duration: 0.3, ease: "power1.in" }, 0.7);
 
         return () => {
-          active = false;
-          visible.disconnect();
-          scene?.stop();
+          stop();
+          state.look = 0;
           window.removeEventListener("pointermove", onPointer);
           scroll.kill();
         };
       });
 
       return () => {
+        active = false;
         clearTimeout(patience);
         resize.disconnect();
       };

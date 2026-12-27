@@ -26,20 +26,24 @@ export function Projects() {
 
   useGSAP(
     () => {
+      const cards = gsap.utils.toArray<HTMLElement>("[data-project]");
+      // Each card rises into place, the second of a row just behind the first.
+      cards.forEach((card, index) => {
+        gsap.from(card, {
+          y: 36,
+          opacity: 0,
+          duration: 0.55,
+          delay: (index % 2) * 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: card, start: "top 92%", once: true },
+        });
+      });
+
+      if (isLite()) return;
       const media = gsap.matchMedia();
       media.add(MOTION_OK, () => {
-        gsap.utils.toArray<HTMLElement>("[data-project]").forEach((card, index) => {
-          // Each card rises into place, the second of a row just behind the first.
-          gsap.from(card, {
-            y: 36,
-            opacity: 0,
-            duration: 0.55,
-            delay: (index % 2) * 0.08,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: { trigger: card, start: "top 92%", once: true },
-          });
-          if (isLite()) return;
+        for (const card of cards) {
           gsap.fromTo(
             card.querySelector("[data-drift]"),
             { yPercent: -5 },
@@ -49,7 +53,7 @@ export function Projects() {
               scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true },
             },
           );
-        });
+        }
       });
     },
     { scope: root },

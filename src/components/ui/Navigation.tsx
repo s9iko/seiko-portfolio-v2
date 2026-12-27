@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig } from "motion/react";
 import { navigation, site } from "@/content/site";
 import { isLite } from "@/lib/graphics";
 import { Monogram } from "./Monogram";
@@ -66,7 +65,7 @@ export function Navigation() {
   }, [onHome]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a
         href={pathname === "/projects" ? "#catalog" : `${base}#projects`}
         className="fixed top-3 left-1/2 z-[60] -translate-x-1/2 -translate-y-24 bg-bone px-5 py-2 text-void focus:translate-y-0"
@@ -103,6 +102,6 @@ export function Navigation() {
           </ul>
         </nav>
       </header>
-    </MotionConfig>
+    </>
   );
 }

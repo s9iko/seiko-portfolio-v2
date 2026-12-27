@@ -40,6 +40,7 @@ src/
   app/                  layout, page, theme tokens (globals.css), projects/ (catalog page)
   content/site.ts       all copy, links and projects
   lib/gsap.ts           GSAP plugin registration
+  lib/gallery.ts        case study images: which file to fetch, and fetching the first ahead
   lib/project-url.ts    opens and closes case studies through the URL
   components/
     hero/               Hero, WebGL renderer (scene.ts), GLSL (shaders.ts)
@@ -52,6 +53,11 @@ src/
 A single WebGL canvas renders the gate. GSAP animates four values in `SceneState`, and the renderer reads
 them each frame. It reports the position of the doors back to the page, so each half of the HTML name
 moves with its door. Rendering stops when the hero leaves the screen, and resolution drops automatically
-on slower GPUs. With reduced motion enabled, the hero is a single still frame.
+on slower GPUs.
 
 `HORIZON` in `scene.ts` and `--horizon` in `globals.css` must match.
+
+## Reduced motion
+
+Visitors who turn animations off in their system settings still get every animation except the largest:
+the hero's scroll sequence, its response to the mouse, the parallax and smooth scrolling between sections.

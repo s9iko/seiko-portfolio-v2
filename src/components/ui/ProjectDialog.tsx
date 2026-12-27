@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, X } from "lucide-react";
 import { projects, type Project } from "@/content/site";
-import { clearProject, PROJECT_PARAM } from "@/lib/project-url";
+import { closeProject, enterPage, shownProject, subscribe } from "@/lib/project-url";
 import { buttonStyle } from "./button";
 import { Carousel } from "./Carousel";
 
@@ -38,11 +38,6 @@ function CaseStudy({ project }: { project: Project }) {
         label={`${title} images`}
         expanded={expanded}
         onExpand={setExpanded}
-        sizes={
-          expanded
-            ? "(min-width: 1152px) 1152px, 100vw"
-            : "(min-width: 1152px) 670px, (min-width: 1024px) 58vw, 100vw"
-        }
         className={`${wholeImages ? "aspect-[4/3]" : "aspect-[4/5]"} max-h-[62svh] w-full lg:aspect-auto lg:h-full lg:max-h-none ${expanded ? "lg:col-span-12" : "lg:col-span-7"}`}
       />
 
@@ -99,27 +94,38 @@ function CaseStudy({ project }: { project: Project }) {
 /** Shows the case study named in the URL. Mounted once, in the layout, for every page. */
 export function ProjectDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const slug = useSearchParams().get(PROJECT_PARAM);
+  const pathname = usePathname();
+  useLayoutEffect(() => enterPage(pathname), [pathname]);
+
+  // The server never knows of an open case study, as only the browser reads the URL.
+  const slug = useSyncExternalStore(subscribe, shownProject, () => null);
   const project = projects.find((entry) => entry.slug === slug);
 
   // Keeps the last project in place while the dialog closes over it.
   const [shown, setShown] = useState(project);
   if (project && project !== shown) setShown(project);
 
-  const open = Boolean(project);
-  useEffect(() => {
-    if (open) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [open]);
+  // The dialog only ever follows the open project. Every way out changes that, never the dialog itself.
+  useLayoutEffect(() => {
+    if (!project) dialog.current?.close();
+    else if (!dialog.current?.open) dialog.current?.showModal();
+  }, [project]);
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby="project-dialog-title"
-      // Every way out ends here: the button, Escape, the backdrop and the back button.
-      onClose={clearProject}
+      // Escape.
+      onCancel={(event) => {
+        event.preventDefault();
+        closeProject();
+      }}
+      // Browsers may close it regardless. They report it late, when another project may already be open.
+      onClose={(event) => {
+        if (!event.currentTarget.open) closeProject();
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) closeProject();
       }}
       className="gate-dialog fixed inset-0 size-full max-h-none max-w-none items-center justify-center bg-transparent text-bone open:flex md:p-8"
     >
@@ -128,7 +134,7 @@ export function ProjectDialog() {
           <button
             type="button"
             aria-label="Close"
-            onClick={() => dialog.current?.close()}
+            onClick={closeProject}
             className="nav-bar absolute top-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full text-bone transition-[color,scale] duration-300 ease-gate hover:text-white active:scale-[0.94] focus-visible:outline-offset-0"
           >
             <X aria-hidden strokeWidth={1.5} className="size-5" />

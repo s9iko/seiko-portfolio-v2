@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import type { ProjectImage } from "@/content/site";
+import { GALLERY_SIZES, GALLERY_SIZES_EXPANDED, galleryImage } from "@/lib/gallery";
 
 type CarouselProps = {
   images: ProjectImage[];
@@ -13,15 +14,13 @@ type CarouselProps = {
   /** Whether the carousel has taken over its container. */
   expanded: boolean;
   onExpand: (expanded: boolean) => void;
-  /** Passed to next/image so the right file size is fetched. */
-  sizes: string;
 };
 
 const control =
   "flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors duration-300 hover:bg-white/10 focus-visible:-outline-offset-2 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-transparent";
 
 /** Slides on a native scroll track, so swiping and trackpads work as they do everywhere else. */
-export function Carousel({ images, label, className = "", expanded, onExpand, sizes }: CarouselProps) {
+export function Carousel({ images, label, className = "", expanded, onExpand }: CarouselProps) {
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const last = images.length - 1;
@@ -36,8 +35,7 @@ export function Carousel({ images, label, className = "", expanded, onExpand, si
   const show = (next: number) => {
     const list = track.current;
     if (!list || next < 0 || next > last) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    list.scrollTo({ left: next * list.clientWidth, behavior: still ? "instant" : "smooth" });
+    list.scrollTo({ left: next * list.clientWidth, behavior: "smooth" });
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -72,35 +70,40 @@ export function Carousel({ images, label, className = "", expanded, onExpand, si
         }}
         className="flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain focus-visible:-outline-offset-4"
       >
-        {images.map(({ src, alt, fit = "cover" }, slide) => (
-          <li key={slide} aria-hidden={slide !== index} className="relative h-full w-full shrink-0 snap-center snap-always">
-            {/* Whole images stop above the caption bar, so nothing is hidden behind it. */}
-            {fit === "page" ? (
-              <div
-                role="group"
-                aria-label="Full page, scroll to see it all"
-                tabIndex={slide === index ? 0 : -1}
-                className="absolute inset-x-0 top-0 bottom-14 [scrollbar-color:var(--color-ash)_transparent] [scrollbar-width:thin] overflow-y-auto focus-visible:-outline-offset-4"
-              >
-                {/* The height follows the file, so any page length works. */}
-                <Image src={src} alt={alt} width={0} height={0} sizes={sizes} quality={90} className="h-auto w-full" />
-              </div>
-            ) : (
-              <div className={`absolute inset-x-0 top-0 ${fit === "contain" ? "bottom-14" : "bottom-0"}`}>
-                <Image
-                  src={src}
-                  alt={alt}
-                  fill
-                  sizes={sizes}
-                  quality={90}
-                  // Whole images are served as the original file, so small interface text stays sharp.
-                  unoptimized={fit === "contain"}
-                  className={fit === "contain" ? "object-contain" : "object-cover"}
-                />
-              </div>
-            )}
-          </li>
-        ))}
+        {images.map((image, slide) => {
+          const { fit } = image;
+          const { alt, ...file } = galleryImage(image, expanded ? GALLERY_SIZES_EXPANDED : GALLERY_SIZES);
+          const picture = (
+            <Image
+              {...file}
+              alt={alt}
+              // All fetched as the case study opens, the first one first, and never shown half drawn.
+              loading="eager"
+              fetchPriority={slide === 0 ? "high" : "low"}
+              decoding="sync"
+              className={fit === "page" ? "h-auto w-full" : fit === "contain" ? "object-contain" : "object-cover"}
+            />
+          );
+          return (
+            <li key={slide} aria-hidden={slide !== index} className="relative h-full w-full shrink-0 snap-center snap-always">
+              {/* Whole images stop above the caption bar, so nothing is hidden behind it. */}
+              {fit === "page" ? (
+                <div
+                  role="group"
+                  aria-label="Full page, scroll to see it all"
+                  tabIndex={slide === index ? 0 : -1}
+                  className="absolute inset-x-0 top-0 bottom-14 [scrollbar-color:var(--color-ash)_transparent] [scrollbar-width:thin] overflow-y-auto focus-visible:-outline-offset-4"
+                >
+                  {picture}
+                </div>
+              ) : (
+                <div className={`absolute inset-x-0 top-0 ${fit === "contain" ? "bottom-14" : "bottom-0"}`}>
+                  {picture}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {images.length > 0 && (

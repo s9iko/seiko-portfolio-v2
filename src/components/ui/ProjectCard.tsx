@@ -1,7 +1,9 @@
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import type { Project } from "@/content/site";
+import { fetchCover } from "@/lib/gallery";
 import { openProject, projectQuery } from "@/lib/project-url";
 
 type ProjectCardProps = {
@@ -17,9 +19,28 @@ type ProjectCardProps = {
 /** Opens the case study of its project. */
 export function ProjectCard({ project, className, sizes, eager = false }: ProjectCardProps) {
   const { slug, title, description, tags, image, imageAlt, imagePosition } = project;
+  const card = useRef<HTMLElement>(null);
+
+  // Once the card is in view and the page is quiet, its case study is made ready to open.
+  useEffect(() => {
+    let wait: ReturnType<typeof setTimeout>;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(wait);
+      if (!entry.isIntersecting) return;
+      wait = setTimeout(() => {
+        fetchCover(project);
+        observer.disconnect();
+      }, 300);
+    });
+    observer.observe(card.current!);
+    return () => {
+      clearTimeout(wait);
+      observer.disconnect();
+    };
+  }, [project]);
 
   return (
-    <article data-project className={`group relative isolate overflow-hidden bg-charcoal ${className}`}>
+    <article ref={card} data-project className={`group relative isolate overflow-hidden bg-charcoal ${className}`}>
       {/* Taller than its frame, so it can drift while the page scrolls. */}
       <div data-drift className="absolute inset-x-0 -inset-y-[8%]">
         <div className="relative size-full transition-transform duration-500 ease-gate group-hover:scale-[1.04]">
@@ -48,7 +69,8 @@ export function ProjectCard({ project, className, sizes, eager = false }: Projec
               event.preventDefault();
               openProject(slug);
             }}
-            className="after:absolute after:inset-0"
+            // Reaches up from the plinth, past the top of the card, which crops it: the whole card is the link.
+            className="after:absolute after:inset-x-0 after:-top-[200vh] after:bottom-0"
           >
             {title}
           </Link>

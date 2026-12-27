@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Jost } from "next/font/google";
 import localFont from "next/font/local";
@@ -52,10 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Navigation />
         {children}
-        {/* Reads the open project from the URL, which is only known in the browser. */}
-        <Suspense>
-          <ProjectDialog />
-        </Suspense>
+        <ProjectDialog />
       </body>
     </html>
   );
