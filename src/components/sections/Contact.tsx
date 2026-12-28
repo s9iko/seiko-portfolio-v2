@@ -40,12 +40,15 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative isolate z-10 flex min-h-[85svh] flex-col justify-between bg-void"
+      className="relative isolate z-10 flex min-h-[85svh] flex-col justify-between"
     >
-      <Backdrop src="/scenes/citadel.webp" className="origin-[100%_50%] object-[58%_50%] max-lg:opacity-40 lg:-translate-y-[4%] lg:scale-[1.09]">
+      <Backdrop
+        src="/scenes/citadel.webp"
+        className="origin-[100%_50%] object-[58%_50%] max-lg:opacity-40 lg:-translate-y-[4%] lg:scale-[1.09]"
+        fade="mask-[linear-gradient(to_bottom,transparent,black_18%_76%,rgb(0_0_0/0.45))]"
+      >
         <div className="fog inset-y-[46%_8%] opacity-20" />
       </Backdrop>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--color-void),transparent_18%_76%,rgb(5_5_5/0.55))]" />
 
       <div className="column grid gap-10 pt-32 pb-20 lg:grid-cols-12 lg:gap-6 lg:pt-44">
         <div className="lg:col-span-7">

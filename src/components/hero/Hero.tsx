@@ -150,7 +150,8 @@ export function Hero() {
           .to(state, { open: 1, duration: DOORS.duration, ease: DOORS.ease }, DOORS.at)
           .to(state, { travel: 1, duration: CAMERA.duration, ease: CAMERA.ease }, CAMERA.at)
           .to(name.current, { opacity: 0, duration: 0.14 }, 0.52)
-          .to("[data-dark]", { opacity: 1, duration: 0.3, ease: "power1.in" }, 0.7);
+          // The gate goes dark, and the stars behind it come out.
+          .to("[data-gate]", { opacity: 0, duration: 0.3, ease: "power1.in" }, 0.7);
 
         return () => {
           stop();
@@ -173,7 +174,7 @@ export function Hero() {
 
   return (
     <section ref={root} id="top" aria-label="Introduction" className="relative motion-safe:h-[190svh]">
-      <div className="hero-backdrop sticky top-0 h-svh overflow-hidden">
+      <div data-gate className="hero-backdrop sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
 
         <p className="sr-only">Hello, I&rsquo;m</p>
@@ -225,8 +226,6 @@ export function Hero() {
             {site.location}
           </p>
         </div>
-
-        <div data-dark aria-hidden className="pointer-events-none absolute inset-0 bg-void opacity-0" />
       </div>
     </section>
   );

@@ -60,17 +60,17 @@ export function About() {
       ref={root}
       id="about"
       aria-labelledby="about-title"
-      className="relative z-10 overflow-x-clip bg-void"
+      className="relative z-10 overflow-x-clip"
     >
       <div data-hall className="relative isolate">
-        <Backdrop src="/scenes/moon-hall.webp" className="object-[58%_50%]">
+        <Backdrop
+          src="/scenes/moon-hall.webp"
+          className="object-[58%_50%]"
+          fade="mask-[linear-gradient(to_bottom,transparent,black_28%_62%,transparent)]"
+        >
           <div className="glow top-[52%] left-[58%] aspect-square w-[max(34rem,48%)] -translate-1/2" />
           <div className="fog inset-y-[48%_6%] opacity-20" />
         </Backdrop>
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--color-void),transparent_28%_62%,var(--color-void))]"
-        />
 
         <div className="column flex min-h-[72svh] flex-col justify-between pt-28 pb-8">
           <h2
