@@ -1,6 +1,6 @@
 # Vaughn Torreno: Portfolio
 
-A cinematic, monochrome brutalist portfolio built with Next.js, TypeScript, Tailwind CSS, GSAP and Motion.
+A cinematic, monochrome portfolio built with Next.js, TypeScript, Tailwind CSS, GSAP and Motion.
 
 ```bash
 npm install
