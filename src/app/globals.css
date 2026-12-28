@@ -36,8 +36,8 @@
     color-scheme: dark;
   }
 
+  /* No background here: it would cover the stars, which sit just above the root. */
   body {
-    background: var(--color-void);
     color: var(--color-bone);
     -webkit-font-smoothing: antialiased;
   }

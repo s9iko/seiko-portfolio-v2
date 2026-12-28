@@ -60,11 +60,11 @@ export function Projects() {
   );
 
   return (
-    // Overlaps the last moments of the hero, so the page emerges as its light goes out.
+    // Overlaps the last moments of the hero, so the page emerges among the stars as its light goes out.
     <section
       ref={root}
       aria-labelledby="projects-title"
-      className="relative z-10 bg-[linear-gradient(to_bottom,transparent,var(--color-void)_24svh)] motion-safe:-mt-[24svh] motion-reduce:bg-void"
+      className="relative z-10 motion-safe:-mt-[24svh]"
     >
       <div id="projects" className="column pt-[22svh] pb-24 md:pb-32">
         <div className="mb-10 grid gap-4 md:mb-14 md:grid-cols-12 md:items-end">
