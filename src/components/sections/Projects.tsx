@@ -64,7 +64,7 @@ export function Projects() {
     <section
       ref={root}
       aria-labelledby="projects-title"
-      className="relative z-10 motion-safe:-mt-[24svh]"
+      className="relative z-10 -mt-[24svh]"
     >
       <div id="projects" className="column pt-[22svh] pb-24 md:pb-32">
         <div className="mb-10 grid gap-4 md:mb-14 md:grid-cols-12 md:items-end">

@@ -53,20 +53,7 @@ export function Hero() {
       resize.observe(canvas.current!);
 
       // The entrance is the same for everyone: a short fade, with nothing moving across the screen.
-      let still = false;
-      const intro = gsap.timeline({ paused: true }).to(
-        state,
-        {
-          intro: 1,
-          duration: 0.6,
-          ease: "power2.out",
-          // The filmed gate does not run with reduced motion, so each step is drawn here.
-          onUpdate: () => {
-            if (still) scene?.draw();
-          },
-        },
-        0,
-      );
+      const intro = gsap.timeline({ paused: true }).to(state, { intro: 1, duration: 0.6, ease: "power2.out" }, 0);
       // The light reaches the letters nearest the seam first.
       gsap.utils.toArray<HTMLElement>("[data-word]").forEach((word, index) => {
         intro.fromTo(
@@ -93,77 +80,55 @@ export function Hero() {
         document.documentElement.classList.add("entered");
       });
 
-      const media = gsap.matchMedia();
-
-      /** Renders the gate while it is on screen, once the intro may begin. Returns how to stop. */
-      const run = () => {
-        const visible = new IntersectionObserver(([entry]) =>
-          entry.isIntersecting ? scene?.start() : scene?.stop(),
-        );
-        let running = true;
-        ready.then(() => {
-          if (running) visible.observe(section);
-        });
-        return () => {
-          running = false;
-          visible.disconnect();
-          scene?.stop();
-        };
-      };
-
-      // The haze drifts, but the doors and the camera hold: no scroll sequence, and no following the pointer.
-      media.add("(prefers-reduced-motion: reduce)", () => {
-        if (!isLite()) return run();
-        // The film has no haze to move, and its scroll frames are not needed.
-        still = true;
-        scene?.draw();
-        return () => {
-          still = false;
-        };
+      // Renders the gate while it is on screen, once the intro may begin.
+      const visible = new IntersectionObserver(([entry]) =>
+        entry.isIntersecting ? scene?.start() : scene?.stop(),
+      );
+      ready.then(() => {
+        if (active) visible.observe(section);
       });
 
-      media.add(MOTION_OK, () => {
-        const stop = run();
+      // Plays for everyone, reduced motion included: it moves only as the visitor scrolls.
+      gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.6,
+            onUpdate: () => {
+              if (intro.isActive()) intro.timeScale(3);
+            },
+          },
+        })
+        .to("[data-details]", { opacity: 0, duration: 0.14 }, 0)
+        .to(state, { scroll: 1, duration: 1 }, 0)
+        .to(state, { open: 1, duration: DOORS.duration, ease: DOORS.ease }, DOORS.at)
+        .to(state, { travel: 1, duration: CAMERA.duration, ease: CAMERA.ease }, CAMERA.at)
+        .to(name.current, { opacity: 0, duration: 0.14 }, 0.52)
+        // The gate goes dark, and the stars behind it come out.
+        .to("[data-gate]", { opacity: 0, duration: 0.3, ease: "power1.in" }, 0.7);
 
+      // Following the pointer is left out with reduced motion.
+      gsap.matchMedia().add(MOTION_OK, () => {
         const onPointer = (event: PointerEvent) => {
           if (event.pointerType === "mouse") {
             state.look = (event.clientX / window.innerWidth) * 2 - 1;
           }
         };
         window.addEventListener("pointermove", onPointer, { passive: true });
-
-        const scroll = gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: section,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.6,
-              onUpdate: () => {
-                if (intro.isActive()) intro.timeScale(3);
-              },
-            },
-          })
-          .to("[data-details]", { opacity: 0, duration: 0.14 }, 0)
-          .to(state, { scroll: 1, duration: 1 }, 0)
-          .to(state, { open: 1, duration: DOORS.duration, ease: DOORS.ease }, DOORS.at)
-          .to(state, { travel: 1, duration: CAMERA.duration, ease: CAMERA.ease }, CAMERA.at)
-          .to(name.current, { opacity: 0, duration: 0.14 }, 0.52)
-          // The gate goes dark, and the stars behind it come out.
-          .to("[data-gate]", { opacity: 0, duration: 0.3, ease: "power1.in" }, 0.7);
-
         return () => {
-          stop();
           state.look = 0;
           window.removeEventListener("pointermove", onPointer);
-          scroll.kill();
         };
       });
 
       return () => {
         active = false;
         clearTimeout(patience);
+        visible.disconnect();
+        scene?.stop();
         resize.disconnect();
       };
     },
@@ -173,7 +138,7 @@ export function Hero() {
   const [first, last] = site.name.toUpperCase().split(" ");
 
   return (
-    <section ref={root} id="top" aria-label="Introduction" className="relative motion-safe:h-[190svh]">
+    <section ref={root} id="top" aria-label="Introduction" className="relative h-[190svh]">
       <div data-gate className="hero-backdrop sticky top-0 h-svh overflow-hidden">
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
 

@@ -59,5 +59,12 @@ on slower GPUs.
 
 ## Reduced motion
 
-Visitors who turn animations off in their system settings still get every animation except the largest:
-the hero's scroll sequence, its response to the mouse, the parallax and smooth scrolling between sections.
+Visitors who turn animations off in their system settings still get every animation, including the hero's
+scroll sequence, except its response to the mouse, the parallax and smooth scrolling between sections.
+
+## Copyright
+
+© 2026 Vaughn Torreno. This code is public for viewing only. Please don't reuse the design, code, writing or
+images without permission.
+
+The fonts in `src/fonts` are the exception: they are under the [SIL Open Font License](src/fonts/OFL.txt).
