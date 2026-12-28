@@ -149,7 +149,7 @@ export const projects: Project[] = [
     caseStudy: [
       {
         heading: "Overview",
-        body: "Trackify is a full-stack project management platform built for engineering teams to centralize project tracking, scheduling, tasks, workloads and reporting. It was developed through iterative feedback and deployed for internal use.",
+        body: "Trackify is a full-stack project management platform built for engineering teams at Analog Devices to centralize project tracking, scheduling, tasks, workloads and reporting. It was developed through iterative feedback and deployed for internal use.",
       },
       {
         heading: "Key features",
@@ -158,6 +158,7 @@ export const projects: Project[] = [
           { label: "Interactive Gantt timeline", text: "Visualize project schedules, deadlines, extensions and workloads." },
           { label: "Task management", text: "Organize project tasks with drag-and-drop reordering." },
           { label: "Project notes", text: "Create multi-page project notes with image support." },
+          { label: "Request management", text: "Submit and approve project and date requests with a clear workflow." },
           { label: "Role-based access", text: "Separate Admin and Engineer permissions and workflows." },
           { label: "Dashboard and reports", text: "Monitor deadlines, workloads and project status, and generate reports." },
           { label: "Notifications and history", text: "Track important project updates, status changes, assignments and extensions." },
@@ -367,13 +368,13 @@ export const projects: Project[] = [
       {
         src: "/projects/inventory-app.png",
         alt: "The app window: a product form with add, update, delete and clear buttons, a product table, and search filters below.",
-        caption: "Products, search and filters",
+        caption: "Close look of the app window",
         fit: "contain",
       },
       {
         src: "/projects/inventory-desktop.jpg",
         alt: "The app open on a dark desktop, with five products listed and one selected for editing.",
-        caption: "Editing a selected product",
+        caption: "The app on a desktop",
         fit: "contain",
       },
     ],
